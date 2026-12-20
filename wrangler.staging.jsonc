@@ -25,6 +25,10 @@
       {
         "name": "QUOTA",
         "class_name": "InferenceQuota"
+      },
+      {
+        "name": "REVIEWER_STUDIES",
+        "class_name": "ReviewerInfluencePilot"
       }
     ]
   },
@@ -39,6 +43,12 @@
       "tag": "v2",
       "new_sqlite_classes": [
         "InferenceQuota"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "ReviewerInfluencePilot"
       ]
     }
   ],

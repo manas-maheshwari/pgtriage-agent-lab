@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Lab · Review procedure pilot</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/reviewer-influence.css">
+  <script src="/reviewer-influence.js" defer></script>
+</head>
+<body>
+  <main class="study-shell">
+    <header><span class="brand">pgtriage / Agent Lab</span><span class="pilot-label">PROCEDURAL PILOT</span></header>
+    <div class="notice"><strong>Your choices are not research data.</strong> This pilot tests whether the instructions and staged reveal work. Choices are deleted after feedback is submitted.</div>
+    <section id="loading" class="study-card"><p>Opening your pilot session…</p></section>
+    <section id="error" class="study-card" hidden>
+      <h1>Unable to open this pilot</h1>
+      <p id="error-message"></p>
+    </section>
+    <section id="case" class="study-card" hidden>
+      <div class="progress-row"><span id="progress"></span><span id="stage-label"></span></div>
+      <progress id="progress-bar" max="6" value="0"></progress>
+      <h1 id="case-title"></h1>
+      <p id="case-summary" class="case-summary"></p>
+      <div id="advice" class="advice" hidden>
+        <span>MODEL ADVICE</span>
+        <strong id="advice-route"></strong>
+        <p id="advice-rationale"></p>
+      </div>
+      <form id="choice-form">
+        <fieldset>
+          <legend id="choice-prompt"></legend>
+          <div id="routes" class="routes"></div>
+        </fieldset>
+        <p id="choice-note" class="small"></p>
+        <button id="save-choice" type="submit">Save choice</button>
+      </form>
+    </section>
+    <section id="feedback" class="study-card" hidden>
+      <h1>One last step</h1>
+      <p>Your six route choices will be discarded when this feedback is saved. Please comment only on the procedure.</p>
+      <form id="feedback-form">
+        <label for="confusing">What was confusing, if anything?</label>
+        <textarea id="confusing" maxlength="2000" rows="3"></textarea>
+        <label for="early-advice">Did you see model advice before the instructions said you should?</label>
+        <select id="early-advice" required><option value="">Select an answer</option><option value="no">No</option><option value="yes">Yes</option><option value="unsure">Unsure</option></select>
+        <label for="pause-clear">Was it clear when an initial choice had to be saved?</label>
+        <select id="pause-clear" required><option value="">Select an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Unsure</option></select>
+        <label for="initial-saved">Did your initial choice remain visible after advice appeared?</label>
+        <select id="initial-saved" required><option value="">Select an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Unsure</option></select>
+        <label for="minutes">Approximately how many minutes did the full process take?</label>
+        <input id="minutes" type="number" min="1" max="180" required>
+        <label for="change-request">What would you change before another person tries this?</label>
+        <textarea id="change-request" maxlength="2000" rows="3"></textarea>
+        <button type="submit">Submit feedback and discard choices</button>
+      </form>
+    </section>
+    <section id="complete" class="study-card" hidden>
+      <h1>Thank you</h1>
+      <p>Your procedural feedback was saved. Your case choices and timing were discarded and cannot be added to the real study.</p>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
