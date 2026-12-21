@@ -12,7 +12,8 @@
   },
   "vars": {
     "MODEL_MODE": "fixture",
-    "LOCAL_ONLY": "true"
+    "LOCAL_ONLY": "true",
+    "REVIEWER_STUDY_SECRET": "local-reviewer-study-secret-32-bytes-minimum"
   },
   "durable_objects": {
     "bindings": [
@@ -23,6 +24,10 @@
       {
         "name": "QUOTA",
         "class_name": "InferenceQuota"
+      },
+      {
+        "name": "REVIEWER_STUDIES",
+        "class_name": "ReviewerInfluencePilot"
       }
     ]
   },
@@ -37,6 +42,12 @@
       "tag": "v2",
       "new_sqlite_classes": [
         "InferenceQuota"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "ReviewerInfluencePilot"
       ]
     }
   ],

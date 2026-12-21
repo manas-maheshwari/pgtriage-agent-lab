@@ -7,6 +7,7 @@ import {
   type ReviewerInfluenceReport,
 } from "./reviewer-influence.js";
 import { writeReviewerInfluenceStudyArtifacts } from "./reviewer-influence-artifacts.js";
+import { signStudyGrant } from "../../cloudflare/study-token.js";
 
 const rootDir = resolve(import.meta.dirname, "../..");
 
@@ -24,7 +25,28 @@ async function main(): Promise<void> {
     await analyze(resolve(process.cwd(), datasetPath));
     return;
   }
-  throw new Error(`Unknown command ${command}. Use prepare or analyze.`);
+  if (command === "invite") {
+    await invite(
+      argument(args, "--participant") ?? "pilot-002",
+      argument(args, "--base-url") ?? "http://127.0.0.1:8787",
+      Number(argument(args, "--hours") ?? "72"),
+    );
+    return;
+  }
+  throw new Error(`Unknown command ${command}. Use prepare, invite, or analyze.`);
+}
+
+async function invite(participantId: string, baseUrl: string, hours: number): Promise<void> {
+  if (!Number.isFinite(hours) || hours <= 0 || hours > 168) {
+    throw new Error("--hours must be between 1 and 168.");
+  }
+  const secret = process.env.REVIEWER_STUDY_SECRET;
+  if (!secret) throw new Error("REVIEWER_STUDY_SECRET is required.");
+  const token = await signStudyGrant({ version: 1, participantId, mode: "pilot",
+    expiresAt: Date.now() + hours * 60 * 60 * 1000 }, secret);
+  const url = new URL("/study/reviewer-influence", baseUrl);
+  url.hash = new URLSearchParams({ token }).toString();
+  process.stdout.write(`${url.toString()}\n`);
 }
 
 async function prepare(participantId: string): Promise<void> {
