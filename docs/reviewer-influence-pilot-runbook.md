@@ -24,13 +24,25 @@ This creates two directories under `runs/reviewer-influence/pilot-002/`:
 - share only `participant/` with the tester;
 - keep `coordinator/` private.
 
+The public participant Worker uses `wrangler.participant.jsonc`. It shares the
+staging study Durable Object and exposes only the study page, three assets
+and the signed participant API. Keep the staging Worker behind Cloudflare
+Access for coordinator requests. Use a unique pseudonym for each run.
+
+Deploy the staging Durable Object first. To deploy participant updates from
+this checkout, use the local gitignored secret file (keep mode 600):
+
+```bash
+npx wrangler deploy --config wrangler.participant.jsonc --secrets-file .wrangler/pilot-staging.env
+```
+
 For a web pilot, configure `REVIEWER_STUDY_SECRET` as a deployment secret of at
 least 32 bytes and generate an expiring capability link:
 
 ```bash
-REVIEWER_STUDY_SECRET='...' npm run experiment:reviewer-influence -- invite \
+node --env-file=.wrangler/pilot-staging.env --import tsx src/experiments/run-reviewer-influence-experiment.ts invite \
   --participant pilot-002 \
-  --base-url https://your-study-worker.example \
+  --base-url https://pgtriage-review-pilot.pgtriage-agent-lab.workers.dev \
   --hours 72
 ```
 
@@ -74,7 +86,7 @@ Collect the submitted feedback through the authenticated admin endpoint. Verify
 that all six cases could be completed and that `choicesRetained` is false.
 
 ```text
-GET /api/reviewer-influence-pilot/admin?participant=pilot-002
+GET https://pgtriage-agent-lab-staging.pgtriage-agent-lab.workers.dev/api/reviewer-influence-pilot/admin?participant=pilot-002
 ```
 
 This endpoint uses the deployment's normal owner authentication. During an
