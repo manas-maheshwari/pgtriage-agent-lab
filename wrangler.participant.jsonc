@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pgtriage-review-pilot",
+  "main": "cloudflare/participant.ts",
+  "compatibility_date": "2026-09-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": {
+    "bindings": [{
+      "name": "REVIEWER_STUDIES",
+      "class_name": "ReviewerInfluencePilot",
+      "script_name": "pgtriage-agent-lab-staging"
+    }]
+  },
+  "observability": { "enabled": false },
+  "send_metrics": false
+}

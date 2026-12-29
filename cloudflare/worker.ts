@@ -2,7 +2,7 @@ import type { AiBinding } from "./model.js";
 import type { Investigation } from "./investigation.js";
 import { verifiedOwner, investigationName, type AccessConfig } from "./access.js";
 import { SHARED_QUOTA, liveWindowOpen, type InferenceQuota } from "./quota.js";
-import { verifyStudyGrant } from "./study-token.js";
+import { participantRoute, jsonError, secure } from "./participant.js";
 import type { ReviewerInfluencePilot } from "./reviewer-influence-pilot.js";
 export { Investigation } from "./investigation.js";
 export { InferenceQuota } from "./quota.js";
@@ -23,12 +23,6 @@ export interface Env extends AccessConfig {
 }
 
 const COOKIE = "pgtriage_session";
-const SECURITY = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
-};
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -36,16 +30,8 @@ export default {
     if (env.LOCAL_ONLY === "true" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
       return jsonError("Local review build", 403);
     }
-    if (["/style.css", "/reviewer-influence.css", "/reviewer-influence.js"].includes(url.pathname)) {
-      return secure(await env.ASSETS.fetch(request));
-    }
-    if (url.pathname === "/study/reviewer-influence") {
-      const assetUrl = new URL("/reviewer-influence", url);
-      return secure(await env.ASSETS.fetch(new Request(assetUrl, request)));
-    }
-    if (url.pathname === "/api/reviewer-influence-pilot") {
-      return participantStudy(request, env, url);
-    }
+    const participant = await participantRoute(request, env);
+    if (participant) return participant;
     let owner = "local-review";
     if (env.LOCAL_ONLY === "false") {
       try { owner = await verifiedOwner(request, env); }
@@ -108,31 +94,3 @@ export default {
     return result;
   },
 } satisfies ExportedHandler<Env>;
-
-async function participantStudy(request: Request, env: Env, url: URL): Promise<Response> {
-  if (!env.REVIEWER_STUDY_SECRET) return jsonError("Study is unavailable", 503);
-  const authorization = request.headers.get("Authorization") ?? "";
-  if (!authorization.startsWith("Bearer ")) return jsonError("Study link required", 403);
-  let grant;
-  try {
-    grant = await verifyStudyGrant(authorization.slice(7), env.REVIEWER_STUDY_SECRET);
-  } catch {
-    return jsonError("Study link invalid or expired", 403);
-  }
-  if (request.method === "POST" && request.headers.get("Origin") !== url.origin) {
-    return jsonError("Same-origin requests required", 403);
-  }
-  if (!["GET", "POST"].includes(request.method)) return jsonError("Method not allowed", 405);
-  const stub = env.REVIEWER_STUDIES.get(env.REVIEWER_STUDIES.idFromName(grant.participantId));
-  const headers = new Headers({ "X-Study-Participant": grant.participantId, "X-Study-Expires": String(grant.expiresAt) });
-  const init: RequestInit = { method: request.method, headers };
-  if (request.method === "POST") init.body = request.body;
-  return secure(await stub.fetch("http://study/", init));
-}
-
-function secure(response: Response) {
-  const copy = new Response(response.body, response);
-  for (const [key, value] of Object.entries(SECURITY)) copy.headers.set(key, value);
-  return copy;
-}
-function jsonError(error: string, status: number) { return Response.json({ error }, { status, headers: SECURITY }); }
